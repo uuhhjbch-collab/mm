@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>المقررات الدراسية | My Courses</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+     <link rel="stylesheet" href="{{ url_for('static', filename='css/my_courses.css') }}">
+</head>
+<body>
+
+    <div class="list-container">
+        <header class="list-header">
+            <div class="header-content">
+                <h1><i class="fas fa-book-open"></i> المقررات الدراسية الحالية</h1>
+                <p>قائمة المواد التي تدرسها في الفصل الدراسي الحالي</p>
+            </div>
+            <a href="{{ url_for('home') }}" class="btn-back-home"><i class="fas fa-home"></i> الرئيسية</a>
+        </header>
+
+        <div class="simple-courses-grid">
+
+    {% for course in courses %}
+    <div class="simple-card">
+        <div class="card-accent" style="background: #5d87ff;"></div>
+
+        <div class="card-body">
+            <h3>{{ course[0] }}</h3>
+
+            <div class="dr-info">
+                <i class="fas fa-user-tie"></i>
+                <span>{{ course[1] }}</span>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+
+</div>
+    </div>
+
+</body>
+</html>

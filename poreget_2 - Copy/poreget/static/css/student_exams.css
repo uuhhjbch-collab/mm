@@ -1,0 +1,105 @@
+:root {
+    --primary: #5d87ff;
+    --success: #13deb9;
+    --bg: #f4f7fe;
+    --white: #ffffff;
+    --text: #2a3547;
+    --muted: #7c8fac;
+    --border: #dfe5ef;
+}
+
+body {
+    background-color: var(--bg);
+    font-family: 'Cairo', sans-serif;
+    direction: rtl;
+    margin: 0;
+    padding: 20px;
+    color: var(--text);
+}
+
+.exams-container {
+    max-width: 1000px;
+    margin: 30px auto;
+}
+
+.page-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+}
+
+.header-info h1 { font-size: 26px; margin: 0; color: var(--text); }
+.header-info p { color: var(--muted); margin: 5px 0 0 0; }
+
+.btn-home {
+    text-decoration: none;
+    color: var(--primary);
+    font-weight: 700;
+    border: 2px solid var(--primary);
+    padding: 8px 20px;
+    border-radius: 10px;
+    transition: 0.3s;
+}
+
+.btn-home:hover { background: var(--primary); color: white; }
+
+/* قسم النتائج */
+.section-title { margin-bottom: 20px; border-right: 4px solid var(--primary); padding-right: 15px; }
+.section-title h3 { margin: 0; font-size: 18px; }
+
+.results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin-bottom: 50px;
+}
+
+.result-card {
+    background: var(--white);
+    padding: 20px;
+    border-radius: 15px;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+}
+
+.result-card.pass { border: 1px solid var(--success); background: #e6fffa; }
+
+.res-label { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
+.res-value { font-size: 22px; font-weight: 800; margin-bottom: 5px; }
+.res-score { font-size: 14px; font-weight: 600; color: var(--primary); }
+
+/* الجدول */
+.table-container {
+    background: var(--white);
+    padding: 20px;
+    border-radius: 15px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+    overflow-x: auto;
+}
+
+.exams-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: right;
+}
+
+.exams-table th {
+    padding: 15px;
+    border-bottom: 2px solid var(--bg);
+    color: var(--muted);
+    font-size: 14px;
+}
+
+.exams-table td {
+    padding: 15px;
+    border-bottom: 1px solid var(--bg);
+    font-size: 15px;
+}
+
+.f-bold { font-weight: 700; color: var(--primary); }
+
+@media (max-width: 600px) {
+    .page-header { flex-direction: column; align-items: flex-start; gap: 20px; }
+    .btn-home { align-self: flex-end; }
+}

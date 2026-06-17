@@ -1,0 +1,161 @@
+:root {
+    --primary: #5d87ff;
+    --success: #13deb9;
+    --danger: #fa896b;
+    --bg-light: #f4f7fe;
+    --white: #ffffff;
+    --text-main: #2a3547;
+    --text-muted: #7c8fac;
+    --border-color: #eef2f6;
+}
+
+body {
+    background-color: var(--bg-light);
+    font-family: 'Cairo', sans-serif;
+    direction: rtl;
+    margin: 0;
+    padding: 20px;
+    color: var(--text-main);
+}
+
+.fees-container {
+    max-width: 1000px;
+    margin: 30px auto;
+}
+
+/* الهيدر */
+.fees-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 35px;
+}
+
+.header-text h1 { font-size: 28px; margin: 0; font-weight: 800; }
+.header-text p { color: var(--text-muted); margin: 5px 0 0 0; font-size: 14px; }
+
+.back-btn {
+    text-decoration: none;
+    color: var(--primary);
+    font-weight: 700;
+    border: 2px solid var(--primary);
+    padding: 8px 20px;
+    border-radius: 10px;
+    transition: 0.3s ease;
+}
+
+.back-btn:hover {
+    background: var(--primary);
+    color: white;
+}
+
+/* كروت ملخص الحساب */
+.summary-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    margin-bottom: 40px;
+}
+
+.card {
+    background: var(--white);
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.02);
+    text-align: center;
+    border: 1px solid var(--border-color);
+}
+
+.card span {
+    font-size: 13px;
+    color: var(--text-muted);
+    font-weight: 600;
+    display: block;
+    margin-bottom: 12px;
+}
+
+.card h2 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 900;
+}
+
+.card.total h2 { color: var(--text-main); }
+.card.paid h2 { color: var(--success); }
+.card.remaining h2 { color: var(--danger); }
+
+/* قسم سجل المدفوعات */
+.transactions-section {
+    background: var(--white);
+    padding: 30px;
+    border-radius: 20px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.02);
+}
+
+.transactions-section h3 {
+    margin-top: 0;
+    margin-bottom: 25px;
+    font-size: 18px;
+    border-right: 4px solid var(--primary);
+    padding-right: 15px;
+}
+
+.table-responsive { overflow-x: auto; }
+
+.fees-table {
+    width: 100%;
+    border-collapse: collapse;
+    text-align: right;
+}
+
+.fees-table th {
+    padding: 18px;
+    background: #f8fafc;
+    color: var(--text-muted);
+    font-weight: 700;
+    font-size: 14px;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.fees-table td {
+    padding: 18px;
+    border-bottom: 1px solid var(--border-color);
+    font-size: 15px;
+}
+
+.f-bold { font-weight: 800; color: var(--text-main); }
+
+/* حالة السداد */
+.p-status {
+    padding: 6px 14px;
+    border-radius: 25px;
+    font-size: 12px;
+    font-weight: 700;
+}
+
+.p-status.done {
+    background: #e6fffa;
+    color: var(--success);
+    border: 1px solid rgba(19, 222, 185, 0.2);
+}
+
+/* تنبيه المعلومات */
+.fee-notice {
+    margin-top: 30px;
+    display: flex;
+    align-items: center;
+    gap: 15px;
+    background: #ebf3fe;
+    padding: 20px;
+    border-radius: 12px;
+    color: #4570e6;
+    border: 1px solid rgba(69, 112, 230, 0.1);
+}
+
+.fee-notice i { font-size: 20px; }
+.fee-notice p { margin: 0; font-size: 14px; font-weight: 600; line-height: 1.6; }
+
+@media (max-width: 600px) {
+    .fees-header { flex-direction: column; align-items: flex-start; gap: 20px; }
+    .back-btn { width: 100%; text-align: center; }
+}

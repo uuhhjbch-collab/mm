@@ -1,0 +1,110 @@
+:root {
+    --primary: #5d87ff;
+    --bg: #f4f7fe;
+    --white: #ffffff;
+    --text: #2a3547;
+    --muted: #7c8fac;
+}
+
+body {
+    background-color: var(--bg);
+    font-family: 'Cairo', sans-serif;
+    direction: rtl;
+    margin: 0;
+    padding: 20px;
+    color: var(--text);
+}
+
+.list-container {
+    max-width: 1000px;
+    margin: 40px auto;
+}
+
+.list-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 40px;
+}
+
+.list-header h1 {
+    font-size: 28px;
+    font-weight: 800;
+    margin: 0;
+}
+
+.list-header p {
+    color: var(--muted);
+    margin: 5px 0 0 0;
+}
+
+.btn-back-home {
+    text-decoration: none;
+    background: var(--white);
+    color: var(--primary);
+    padding: 10px 20px;
+    border-radius: 10px;
+    font-weight: 700;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.05);
+    transition: 0.3s;
+}
+
+.btn-back-home:hover {
+    background: var(--primary);
+    color: var(--white);
+}
+
+/* شبكة المواد السهلة */
+.simple-courses-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 20px;
+}
+
+.simple-card {
+    background: var(--white);
+    border-radius: 15px;
+    overflow: hidden;
+    display: flex;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.03);
+    transition: 0.3s;
+    cursor: default;
+}
+
+.simple-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+}
+
+.card-accent {
+    width: 6px;
+}
+
+.card-body {
+    padding: 20px;
+    flex: 1;
+}
+
+.card-body h3 {
+    margin: 0 0 10px 0;
+    font-size: 18px;
+    font-weight: 700;
+}
+
+.dr-info {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    color: var(--muted);
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.dr-info i {
+    color: var(--primary);
+}
+
+@media (max-width: 600px) {
+    .list-header { flex-direction: column; align-items: flex-start; gap: 20px; }
+    .btn-back-home { align-self: flex-end; }
+}

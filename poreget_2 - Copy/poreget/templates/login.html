@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تسجيل الدخول | UniPortal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+<body>
+
+    <div class="login-container">
+        <div class="login-card">
+            <div class="login-header">
+                <div class="logo-box">U</div>
+                <h1>تسجيل الدخول</h1>
+                <p>مرحباً بك مجدداً في المنصة التعليمية</p>
+            </div>
+
+           <form action="/login" method="POST" class="login-form">
+
+    <div class="input-group">
+
+        <label>البريد الإلكتروني</label>
+
+        <div class="field-wrapper">
+            <i class="fas fa-envelope"></i>
+
+            <input
+                type="email"
+                name="email"
+                placeholder="example@univ.edu.eg"
+                required
+            >
+        </div>
+    </div>
+
+    <div class="input-group">
+
+        <div class="label-row">
+            <label>كلمة المرور</label>
+        </div>
+
+        <div class="field-wrapper">
+            <i class="fas fa-lock"></i>
+
+            <input
+                type="password"
+                name="password"
+                placeholder="••••••••"
+                required
+            >
+        </div>
+    </div>
+
+    <div class="remember-me">
+
+        <input type="checkbox" id="remember" name="remember">
+
+        <label for="remember">
+            تذكرني على هذا الجهاز
+        </label>
+
+    </div>
+
+    <button type="submit" class="login-btn">
+
+        <span>دخول</span>
+
+        <i class="fas fa-sign-in-alt"></i>
+
+    </button>
+
+</form>
+
+            <div class="footer-link">
+                ليس لديك حساب؟ <a href="/register">إنشاء حساب جديد</a>
+            </div>
+             <div class="footer-link">
+               <a href="/check_admission">الاستعلام عن الطلبات</a>
+            </div>
+        </div>
+    </div>
+
+</body>
+</html>

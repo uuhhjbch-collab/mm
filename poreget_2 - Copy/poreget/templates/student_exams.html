@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الامتحانات  | بوابة الطالب</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/student_exams.css') }}">
+</head>
+
+<body>
+
+<div class="exams-container">
+
+    <!-- Header -->
+    <header class="page-header">
+        <div class="header-info">
+            <h1><i class="fas fa-file-signature"></i> الامتحانات </h1>
+            <p>استعراض جداول الاختبارات  </p>
+        </div>
+
+        <a href="{{ url_for('home') }}" class="btn-home">الرئيسية</a>
+    </header>
+
+    <!-- Results -->
+    <section class="results-section">
+
+        
+
+        <div class="results-grid">
+
+            {% for result in results %}
+
+                {% set subject_code = result[0] %}
+                {% set subject_name = result[1] %}
+                {% set score = result[2] %}
+                {% set status = result[3] %}
+
+                {% set status_class = '' %}
+
+                {% if status == 'Absent' %}
+                    {% set status_class = 'fail' %}
+                {% elif score is not none and score >= 50 %}
+                    {% set status_class = 'pass' %}
+                {% else %}
+                    {% set status_class = 'pending' %}
+                {% endif %}
+
+                <div class="result-card {{ status_class }}">
+
+                    <div class="res-label">
+                        {{ subject_name }} ({{ subject_code }})
+                    </div>
+
+                    <div class="res-value">
+                        {% if status == 'Absent' %}
+                            غائب
+                        {% elif score is not none %}
+                            {% if score >= 50 %}
+                                ناجح
+                            {% else %}
+                                راسب
+                            {% endif %}
+                        {% else %}
+                            لم تعلن بعد
+                        {% endif %}
+                    </div>
+
+                    <div class="res-score">
+                        {{ score if score is not none else "—" }}
+                    </div>
+
+                </div>
+
+            {% endfor %}
+
+        </div>
+    </section>
+
+    <!-- Schedule -->
+    <section class="schedule-section">
+
+        <div class="section-title">
+            <h3><i class="fas fa-calendar-alt"></i> جدول الامتحانات القادمة</h3>
+        </div>
+
+        <div class="table-container">
+            <table class="exams-table">
+
+                <thead>
+                    <tr>
+                        <th>المادة</th>
+                        <th>التاريخ</th>
+                        <th>الوقت</th>
+                        <th>المكان</th>
+                        <th>نوع الامتحان</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for exam in exams %}
+                    <tr>
+                        <td class="f-bold">{{ exam[0] }}</td>
+                        <td>{{ exam[2] }}</td>
+                        <td>{{ exam[3] }}</td>
+                        <td>{{ exam[4] or "—" }}</td>
+                        <td>{{ exam[1] or "—" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+
+            </table>
+        </div>
+
+    </section>
+
+</div>
+
+</body>
+</html>

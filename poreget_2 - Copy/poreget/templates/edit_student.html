@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>تعديل طالب</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/edit_student.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+
+<body>
+
+<div class="container">
+    <div class="card">
+
+        <div class="title">✏️ تعديل بيانات الطالب</div>
+
+        <form method="POST">
+
+            <div class="form-row">
+                <div class="input-group">
+                    <label>اسم الطالب</label>
+                    <input type="text" name="full_name" value="{{ student['Full_Name'] }}">
+                </div>
+
+                <div class="input-group">
+                    <label>البريد الإلكتروني</label>
+                    <input type="email" name="email" value="{{ student['Email'] }}">
+                </div>
+            </div>
+
+            <div class="form-row">
+                <div class="input-group">
+                    <label>المستوى الدراسي</label>
+                    <select name="level">
+                        <option value="1">الأول</option>
+                        <option value="2">الثاني</option>
+                        <option value="3">الثالث</option>
+                        <option value="4">الرابع</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>القسم</label>
+                    <select name="dept_id">
+                        <option value="1">علوم الحاسب</option>
+                        <option value="2">نظم المعلومات</option>
+                        <option value="3">ذكاء اصطناعي</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="actions">
+                <button type="submit" class="btn btn-save">حفظ التعديل</button>
+                <a href="/managment" class="btn btn-cancel">إلغاء</a>
+            </div>
+
+        </form>
+
+    </div>
+</div>
+
+</body>
+</html>

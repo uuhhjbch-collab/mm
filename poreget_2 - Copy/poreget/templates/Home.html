@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة الطالب | الصفحة الرئيسية</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/Home.css') }}">
+</head>
+<body>
+
+    <div class="app-container">
+        <aside class="sidebar">
+            <div class="sidebar-logo">
+                <i class="fas fa-graduation-cap"></i>
+                <span>نظام الجامعة</span>
+            </div>
+            <nav class="sidebar-nav">
+                <a href="#" class="active"><i class="fas fa-home"></i> الرئيسية</a>
+                <a href="/my_courses"><i class="fas fa-book-open"></i> مواد الدراسية</a>
+                <a href="{{ url_for('student_fees') }}"><i class="fas fa-wallet"></i> المصروفات</a>
+                <a href="{{ url_for('student_exams') }}"><i class="fas fa-file-alt"></i> الامتحانات</a>
+                
+                <a href="{{ url_for('student_complaints')}}"><i class="fas fa-comment-dots"></i> الشكاوي والتظلمات</a>
+                <a href="{{ url_for('student_profile', student_id=session['user_id']) }}">
+    <i class="fas fa-user-cog"></i> الملف الشخصي</a>
+            </nav>
+            <div class="sidebar-footer">
+               <a href="/logout"><i class="fas fa-sign-out-alt"></i>تسجيل الخروج</a>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="top-bar">
+                <div class="welcome-text">
+                    <h1>أهلاً بك، {{ student["Full_Name"] }}</h1>
+                    <p>   طالب بقسم:   {{ student["Department_Name"] }} | المستوى {{ student["Stud_Level"] }}</p>
+                </div>
+                <div class="user-profile">
+                    <div class="notif">
+                        <i class="fas fa-bell"></i>
+                        <span class="badge">{{ notifications_count }}</span>
+                    </div>
+                   <img src="https://ui-avatars.com/api/?name={{ student[1] }}&background=5d87ff&color=fff" alt="Avatar">
+                </div>
+            </header>
+
+            <section class="stats-grid">
+                <div class="stat-card">
+                    <div class="icon-box green"><i class="fas fa-user-check"></i></div>
+                    <div class="stat-info">
+                        <h3>حالة القبول</h3>
+                        <p class="status success">تم القبول النهائي</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="icon-box blue"><i class="fas fa-money-bill-wave"></i></div>
+                    <div class="stat-info">
+                        <h3>المصروفات الكلية</h3>
+                        <p class="amount">{{ fees["Remaining"] }} ج.م</p>
+                    </div>
+                </div>
+                <div class="stat-card">
+                    <div class="icon-box yellow"><i class="fas fa-star"></i></div>
+                    <div class="stat-info">
+                        <h3> المصروفات المدفوعة</h3>
+                        <p class="result"> {{ fees["Paid_amount"] }} ج.م</p>
+                    </div>
+                </div>
+
+                <div class="stat-card">
+                    <div class="icon-box yellow"><i class="fas fa-star"></i></div>
+                    <div class="stat-info">
+                        <h3>اختبار القبول</h3>
+                        <p class="result"> ({{ exam_result }}ناجح)</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="content-grid">
+
+                <div class="data-card">
+                    <div class="card-header">
+                        <h3><i class="fas fa-bullhorn"></i> آخر التحديثات</h3>
+                    </div>
+                    <div class="alerts-list">
+                        <div class="alert-item warning">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <p>تم قبول عذرك الطبي المقدم ليوم 10-05</p>
+                        </div>
+                        <div class="alert-item info">
+                            <i class="fas fa-info-circle"></i>
+                            <p>موعد امتحان الميدتيرم الأسبوع القادم</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+</body>
+</html>

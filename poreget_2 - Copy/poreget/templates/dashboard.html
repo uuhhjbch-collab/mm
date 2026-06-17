@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>لوحة تحكم الإدارة | UniPortal Pro</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body>
+
+    <div class="layout">
+        <aside class="sidebar">
+            <div class="brand">
+                <span class="logo-circle"></span>
+                <h2>شؤون الطلاب</h2>
+            </div>
+            
+            <nav class="menu">
+                <p class="menu-label">الرئيسية</p>
+                <a href="#" class="nav-link active"><i class="fas fa-th-large"></i> لوحة التحكم</a>
+                
+                <p class="menu-label">الإدارة الأكاديمية</p>
+                <a href="/course"class="nav-link"><i class="fas fa-university"></i> الأقسام والمواد</a>
+                <a href="/managment" class="nav-link"><i class="fas fa-user-graduate"></i> إدارة الطلاب</a>
+                <p class="menu-label">الدعم والتواصل</p>
+                <a href="/Admission" class="nav-link"><i class="fas fa-exclamation-triangle"></i>  طلبات الالتحاق</a>
+                <a href="{{ url_for('exams') }}" class="nav-link">
+    <i class="fas fa-calendar-alt"></i> الامتحانات واللجان
+</a>
+                
+                <p class="menu-label">الإدارة المالية</p>
+                <a href="/fees" class="nav-link"><i class="fas fa-file-invoice-dollar"></i> إدارة المصاريف</a>
+                
+                <p class="menu-label">الدعم والتواصل</p>
+                <a href="/admissonn" class="nav-link"><i class="fas fa-exclamation-triangle"></i> التظلمات والشكاوى</a>
+
+                <hr style="border: 0.5px solid #ffffff20; margin: 20px 0;">
+                <a href="logout" class="nav-link logout"><i class="fas fa-sign-out-alt"></i> تسجيل الخروج</a>
+            </nav>
+        </aside>
+
+        <main class="main-container">
+            <header class="topbar">
+                <div class="user-area">
+                    <span class="user-info">مرحباً بك، <strong>المدير العام</strong></span>
+                    <div class="u-avatar">AD</div>
+                </div>
+            </header>
+
+            <div class="dashboard-content">
+                  <div class="stats-grid">
+
+    <div class="stat-card">
+        <span class="label">إجمالي الطلاب</span>
+        <h3 class="value">{{ total_students }}</h3>
+    </div>
+
+    <div class="stat-card">
+        <span class="label">طلبات تقديم جديدة</span>
+        <h3 class="value">{{ new_applications }}</h3>
+    </div>
+
+    <div class="stat-card">
+        <span class="label">شكاوى مفتوحة</span>
+        <h3 class="value">{{ open_complaints }}</h3>
+    </div>
+
+    <div class="stat-card urgent">
+        <span class="label">مستحقات مالية متأخرة</span>
+        <h3 class="value">{{ late_fees }} EGP</h3>
+    </div>
+
+</div>
+                </div>
+<div class="actions-wrapper">
+    <button class="btn btn-primary" id="addStudentBtn">
+        <i class="fas fa-plus"></i> إضافة طالب جديد
+    </button>
+</div>
+
+                <div class="recent-activity">
+                    <h3 style="margin-bottom: 15px;"><i class="fas fa-history"></i> آخر الإجراءات المتخذة</h3>
+                    <div style="background: white; padding: 20px; border-radius: 12px; border: 1px solid #eee;">
+                        <p style="color: #666; font-size: 14px;">لا يوجد بيانات حالية لعرضها. ابدأ بإضافة طلاب أو مراجعة الطلبات.</p>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div class="modal-overlay" id="studentModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2><i class="fas fa-user-plus"></i> تسجيل طالب جديد بالسيستم</h2>
+                <button class="close-modal" onclick="closeModal('studentModal')">&times;</button>
+            </div>
+            
+            <form action="{{ url_for('add_student') }}" method="POST" class="modal-form">
+                <div class="form-row">
+                    <div class="input-group">
+                        <label>اسم الطالب (رباعي)</label>
+                        <input type="text" name="full_name" placeholder="مثال: محمد أحمد علي حسن" required>
+                    </div>
+                    <div class="input-group">
+                        <label>الرقم القومي (14 رقم)</label>
+                        <input type="text" name="national_id" placeholder="299..." required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="input-group">
+                        <label>البريد الإلكتروني (Login Email)</label>
+                        <input type="email" name="email" placeholder="student@univ.edu" required>
+                    </div>
+                    <div class="input-group">
+                        <label>كلمة المرور الافتراضية</label>
+                        <input type="password" name="passw" value="123456" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="input-group">
+                        <label>القسم</label>
+                        <select name="dept_id">
+                            <option value="1">علوم الحاسب</option>
+                            <option value="2">نظم المعلومات</option>
+                            <option value="3">الذكاء الاصطناعي</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>المستوى الدراسي</label>
+                        <select name="level">
+                            <option value="1">الأول</option>
+                            <option value="2">الثاني</option>
+                            <option value="3">الثالث</option>
+                            <option value="4">الرابع</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary">حفظ وتفعيل الحساب</button>
+                    <button type="button" class="btn-cancel" onclick="closeModal('studentModal')">تراجع</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const openModal = (id) => document.getElementById(id).style.display = 'flex';
+        const closeModal = (id) => document.getElementById(id).style.display = 'none';
+
+        document.getElementById('addStudentBtn').onclick = () => openModal('studentModal');
+        // هنا يمكن إضافة مودالز أخرى للأقسام والتقارير
+    </script>
+
+</body>
+</html>

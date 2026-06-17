@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>بوابة الالتحاق الإلكتروني | جامعة المستقبل</title>
+    <!-- الروابط الخارجية -->
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- ربط ملف الـ CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/register.css') }}">
+</head>
+<body>
+
+<div class="enroll-card">
+    <div class="header-area">
+        <div class="icon-circle">
+            <i class="fas fa-university"></i>
+        </div>
+        <h1>طلب التحاق جديد</h1>
+        <p>برجاء ملء البيانات بدقة طبقاً لبطاقة الترشيح</p>
+    </div>
+
+    <!-- فورم التقديم -->
+   <form action="/submit_enrollment" method="POST" enctype="multipart/form-data">
+        <div class="form-grid">
+            
+            <div class="input-group full-width">
+                <label>الاسم الكامل (رباعي)</label>
+                <div class="field-wrapper">
+                    <i class="fas fa-user"></i>
+                    <input type="text" name="student_name" placeholder="أدخل اسمك كما في البطاقة" required>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>الرقم القومي</label>
+                <div class="field-wrapper">
+                    <i class="fas fa-id-card"></i>
+                    <input type="text" name="national_id" maxlength="14" placeholder="14 رقم" required>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>رقم الهاتف</label>
+                <div class="field-wrapper">
+                    <i class="fas fa-phone"></i>
+                    <input type="tel" name="phone" placeholder="01xxxxxxxxx" required>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>المجموع الكلي</label>
+                <div class="field-wrapper">
+                    <i class="fas fa-graduation-cap"></i>
+                    <input type="number" id="marks" name="total_marks" step="0.5" oninput="updatePercent()" placeholder="مثال: 380" required>
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label>النسبة المئوية</label>
+                <div class="field-wrapper readonly-field">
+                    <i class="fas fa-percentage"></i>
+                    <input type="text" id="percent" name="percentage" readonly placeholder="0.00%">
+                </div>
+            </div>
+
+            <div class="input-group full-width">
+                <label>القسم المطلوب</label>
+                <div class="field-wrapper">
+                    <i class="fas fa-layer-group"></i>
+                    <select name="desired_dept" required>
+                        <option value="" disabled selected>اختر القسم</option>
+                        <option value="علوم الحاسب">علوم الحاسب (CS)</option>
+                        <option value="نظم المعلومات">نظم المعلومات (IS)</option>
+                        <option value="تكنولوجيا المعلومات">تكنولوجيا المعلومات (IT)</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="input-group full-width">
+                <label>صورة بطاقة الترشيح</label>
+                <div class="file-upload" id="drop-area">
+                    <i class="fas fa-cloud-upload-alt"></i>
+                    <p id="file-name">اسحب الصورة هنا أو اضغط للاختيار</p>
+                    <input type="file" name="nomination_card" accept="image/*" onchange="showFileName(this)" required>
+                </div>
+            </div>
+        </div>
+
+        <button type="submit" class="btn-submit">
+            إرسال طلب الالتحاق
+            <i class="fas fa-paper-plane"></i>
+        </button>
+    </form>
+</div>
+
+<script>
+    // حساب النسبة المئوية
+    function updatePercent() {
+        const marks = document.getElementById('marks').value;
+        const maxMarks = 410; // المجموع الكلي للثانوية
+        if (marks > 0) {
+            let percentage = (marks / maxMarks) * 100;
+            document.getElementById('percent').value = percentage.toFixed(2) + '%';
+        }
+    }
+
+    // عرض اسم الملف بعد الاختيار
+    function showFileName(input) {
+        if (input.files && input.files.length > 0) {
+            const fileName = input.files[0].name;
+            const textElement = document.getElementById('file-name');
+            textElement.innerText = "تم اختيار: " + fileName;
+            textElement.style.color = "#13deb9";
+            document.getElementById('drop-area').style.borderColor = "#13deb9";
+        }
+    }
+</script>
+
+</body>
+</html>

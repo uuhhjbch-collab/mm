@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الملف الشخصي | بوابة الطالب</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/student_profile.css') }}">
+
+</head>
+
+<body>
+
+<div class="profile-container">
+
+    <header class="profile-header">
+
+        <a href="{{ url_for('home') }}" class="back-btn">
+            <i class="fas fa-chevron-right"></i>
+            العودة للرئيسية
+        </a>
+
+        <h1>الملف الشخصي للطلاب</h1>
+
+    </header>
+
+    <div class="profile-layout">
+
+        <!-- SIDEBAR -->
+        <aside class="profile-aside">
+
+            <div class="user-card">
+
+                <div class="avatar-wrapper">
+
+                    <!-- صورة الطالب -->
+                    <img src="{{ url_for('static',
+filename='uploads/' + (user['Avatar'] if user['Avatar'] else 'default.png')) }}">
+
+                    <!-- فورم رفع الصورة -->
+                    <form action="{{ url_for('upload_photo', student_id=user['Student_ID']) }}"
+                          method="POST"
+                          enctype="multipart/form-data"
+                          id="photoForm">
+
+                        <input type="file"
+                               name="photo"
+                               id="change-photo"
+                               accept="image/*"
+                               hidden
+                               onchange="document.getElementById('photoForm').submit();">
+
+                        <label for="change-photo" class="edit-photo">
+                            <i class="fas fa-camera"></i>
+                        </label>
+
+                    </form>
+
+                </div>
+
+                <h2>{{ user["Full_Name"] }}</h2>
+
+                <p class="student-id">
+                    كود الطالب: #{{ user["Student_ID"] }}
+                </p>
+
+                <span class="badge">
+                    طالب مقيد
+                </span>
+
+            </div>
+
+        </aside>
+
+        <!-- MAIN -->
+        <main class="profile-main">
+
+            <!-- البيانات الشخصية -->
+            <div class="info-card">
+
+                <div class="card-title">
+                    <h3>
+                        <i class="fas fa-user-circle"></i>
+                        المعلومات الشخصية
+                    </h3>
+                </div>
+
+                <div class="info-grid">
+
+                    <div class="info-item">
+                        <label>الاسم بالكامل</label>
+                        <p>{{ user["Full_Name"] }}</p>
+                    </div>
+
+                    <div class="info-item">
+                        <label>الرقم القومي</label>
+                        <p>{{ user["National_ID"] }}</p>
+                    </div>
+
+                    <div class="info-item">
+                        <label>البريد الإلكتروني</label>
+                        <p>{{ user["Email"] }}</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- البيانات الأكاديمية -->
+            <div class="info-card">
+
+                <div class="card-title">
+                    <h3>
+                        <i class="fas fa-university"></i>
+                        البيانات الأكاديمية
+                    </h3>
+                </div>
+
+                <div class="info-grid">
+
+                    <div class="info-item">
+                        <label>القسم</label>
+                        <p>{{ user["Department_Name"] }}</p>
+                    </div>
+
+                    <div class="info-item">
+                        <label>العنوان</label>
+                        <p>أسيوط، مدينة أسيوط الجديدة</p>
+                    </div>
+
+                </div>
+
+            </div>
+
+            <!-- الأزرار -->
+            <div class="profile-actions">
+
+                <button class="btn-edit"
+                        onclick="openPasswordModal()">
+
+                    <i class="fas fa-key"></i>
+                    تغيير كلمة المرور
+
+                </button>
+
+                <p class="notice">
+                    * لتعديل البيانات الأساسية، يرجى مراجعة شؤون الطلاب.
+                </p>
+
+            </div>
+
+        </main>
+
+    </div>
+
+</div>
+
+<!-- مودال تغيير الباسورد -->
+<div id="passwordModal" class="modal">
+
+    <div class="modal-content">
+
+        <h3>تغيير كلمة المرور</h3>
+
+        <form method="POST"
+              action="{{ url_for('change_password', student_id=user['Student_ID']) }}">
+
+            <input type="password"
+                   name="old_password"
+                   placeholder="كلمة المرور القديمة"
+                   required>
+
+            <input type="password"
+                   name="new_password"
+                   placeholder="كلمة المرور الجديدة"
+                   required>
+
+            <button type="submit">
+                حفظ
+            </button>
+
+            <button type="button"
+                    onclick="closePasswordModal()">
+
+                إلغاء
+
+            </button>
+
+        </form>
+
+    </div>
+
+</div>
+
+<script>
+
+function openPasswordModal() {
+    document.getElementById("passwordModal").style.display = "flex";
+}
+
+function closePasswordModal() {
+    document.getElementById("passwordModal").style.display = "none";
+}
+
+window.onclick = function(event) {
+
+    let modal = document.getElementById("passwordModal");
+
+    if (event.target == modal) {
+        modal.style.display = "none";
+    }
+}
+
+</script>
+
+</body>
+</html>

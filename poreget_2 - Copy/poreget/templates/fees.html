@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>إدارة المصاريف المالية | Fees Management</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/fees.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+
+<body>
+
+<div class="container">
+
+    <header class="page-header">
+        <h1>إدارة المصاريف والتحصيل</h1>
+
+        <div class="filters-bar">
+            <button class="smart-filter-btn" id="debtFilter" onclick="toggleLateFilter()">
+                <i class="fas fa-filter"></i> المتأخرين فقط
+            </button>
+        </div>
+    </header>
+
+    <div class="fees-card">
+
+        <table class="modern-table" id="feesTable">
+
+            <thead>
+            <tr>
+                <th>الطالب</th>
+                <th>المطلوب</th>
+                <th>المدفوع</th>
+                <th>المتبقي</th>
+                <th>الحالة</th>
+                <th>إجراءات الدفع</th>
+            </tr>
+            </thead>
+
+            <tbody>
+
+            {% for row in data %}
+            <tr data-status="{{ row['Payment_Status']|lower }}">
+
+                <td>
+                    <strong>{{ row["Full_Name"] }}</strong><br>
+                    <small>ID: {{ row["Student_ID"] }}</small>
+                </td>
+
+                <td>{{ row["Total_amount"] }} ج.م</td>
+                <td>{{ row["Paid_amount"] }} ج.م</td>
+                <td>{{ row["Remaining"] }} ج.م</td>
+
+                <td>
+                    <span class="status-pill {{ row['Payment_Status']|lower }}">
+                        {{ row["Payment_Status"] }}
+                    </span>
+                </td>
+
+                <td>
+                    <button class="btn-pay"
+        data-id="{{ row['Student_ID'] }}"
+        data-name="{{ row['Full_Name'] }}"
+        data-remaining="{{ row['Remaining'] }}"
+        onclick="openPaymentModalFromBtn(this)">
+    <i class="fas fa-money-bill-wave"></i> دفع
+</button>
+                </td>
+
+            </tr>
+            {% endfor %}
+
+            </tbody>
+
+        </table>
+
+    </div>
+</div>
+
+<!-- ================= MODAL ================= -->
+<div id="payModal" class="modal">
+    <div class="modal-content">
+
+        <h2 id="studentName">تسجيل دفعة</h2>
+
+        <p style="font-size:13px; color:#7c8fac;">
+            المتبقي: <span id="maxAmount"></span> ج.م
+        </p>
+
+        <input type="number" id="payInput" placeholder="أدخل المبلغ">
+
+        <div style="display:flex; gap:10px; margin-top:10px;">
+
+            <button class="btn-pay" style="flex:1;" onclick="confirmPayment()">
+                تأكيد
+            </button>
+
+            <button style="flex:1;" onclick="closeModal()">
+                إلغاء
+            </button>
+
+        </div>
+
+    </div>
+</div>
+
+<script>
+
+let currentStudent = "";
+let currentRemaining = 0;
+
+// ================= OPEN MODAL =================
+function openPaymentModalFromBtn(btn) {
+    const id = btn.getAttribute("data-id");
+    const name = btn.getAttribute("data-name");
+    const remaining = parseFloat(btn.getAttribute("data-remaining"));
+
+    openPaymentModal(id, name, remaining);
+}
+function openPaymentModal(id, name, remaining) {
+    currentStudent = id;
+    currentRemaining = remaining;
+
+    document.getElementById('studentName').innerText = `دفع لـ ${name}`;
+    document.getElementById('maxAmount').innerText = remaining;
+
+    document.getElementById('payModal').style.display = 'flex';
+}
+
+// ================= CLOSE MODAL =================
+function closeModal() {
+    document.getElementById('payModal').style.display = 'none';
+    document.getElementById('payInput').value = "";
+}
+
+// ================= CONFIRM PAYMENT =================
+function confirmPayment() {
+
+    const amount = parseFloat(document.getElementById('payInput').value);
+
+    if (!amount || amount <= 0) {
+        Swal.fire('خطأ', 'أدخل مبلغ صحيح', 'error');
+        return;
+    }
+
+    if (amount > currentRemaining) {
+        Swal.fire('خطأ', 'المبلغ أكبر من المتبقي', 'error');
+        return;
+    }
+
+    fetch("/admin/pay", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: `student_id=${currentStudent}&amount=${amount}`
+    })
+    .then(res => res.json())
+.then(data => {
+
+    if (data.status === "success") {
+        Swal.fire('تم الدفع', 'تم تسجيل العملية بنجاح', 'success')
+        .then(() => location.reload());
+    } else {
+        Swal.fire('خطأ', 'حدث خطأ أثناء الدفع', 'error');
+    }
+
+});
+
+}
+
+// ================= SMART FILTER =================
+let filterActive = false;
+
+function toggleLateFilter() {
+
+    filterActive = !filterActive;
+
+    const btn = document.getElementById('debtFilter');
+    const rows = document.querySelectorAll('#feesTable tbody tr');
+
+    if (filterActive) {
+
+        btn.classList.add('active');
+
+        rows.forEach(row => {
+            const status = row.getAttribute('data-status');
+            if (status === 'unpaid' || status === 'partial') {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+
+    } else {
+
+        btn.classList.remove('active');
+
+        rows.forEach(row => row.style.display = '');
+    }
+}
+
+</script>
+
+</body>
+</html>

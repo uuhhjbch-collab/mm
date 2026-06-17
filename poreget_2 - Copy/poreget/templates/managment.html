@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>إدارة الطلاب | Student Management</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/managment.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+</head>
+<body>
+
+    <div class="container">
+        <div class="action-bar">
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" id="studentSearch" placeholder="ابحث باسم الطالب أو الكود (ID)..." onkeyup="filterTable()">
+            </div>
+
+            <div class="filters">
+               <select id="yearFilter" onchange="filterTable()">
+    <option value="">جميع السنوات</option>
+    <option value="1">السنة الأولى</option>
+    <option value="2">السنة الثانية</option>
+    <option value="3">السنة الثالثة</option>
+    <option value="4">السنة الرابعة</option>
+</select>
+               <select id="deptFilter" onchange="filterTable()">
+    <option value="">جميع الأقسام</option>
+    <option value="Computer Science">Computer Science</option>
+    <option value="Information Systems">Information Systems</option>
+</select>
+            </div>
+            <div class="actions-wrapper">
+    <button class="btn btn-primary" id="addStudentBtn">
+        <i class="fas fa-plus"></i> إضافة طالب جديد
+    </button>
+</div>
+
+    <div class="modal-overlay" id="studentModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2><i class="fas fa-user-plus"></i> تسجيل طالب جديد بالسيستم</h2>
+                <button class="close-modal" onclick="closeModal('studentModal')">&times;</button>
+            </div>
+            
+            <form action="{{ url_for('add_student') }}" method="POST" class="modal-form">
+                <div class="form-row">
+                    <div class="input-group">
+                        <label>اسم الطالب (رباعي)</label>
+                        <input type="text" name="full_name" placeholder="مثال: محمد أحمد علي حسن" required>
+                    </div>
+                    <div class="input-group">
+                        <label>الرقم القومي (14 رقم)</label>
+                        <input type="text" name="national_id" placeholder="299..." required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="input-group">
+                        <label>البريد الإلكتروني (Login Email)</label>
+                        <input type="email" name="email" placeholder="student@univ.edu" required>
+                    </div>
+                    <div class="input-group">
+                        <label>كلمة المرور الافتراضية</label>
+                        <input type="password" name="Password" value="123456" required>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="input-group">
+                        <label>القسم</label>
+                        <select name="dept_id">
+                            <option value="1">علوم الحاسب</option>
+                            <option value="2">نظم المعلومات</option>
+                            <option value="3">الذكاء الاصطناعي</option>
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>المستوى الدراسي</label>
+                        <select name="level">
+                            <option value="1">الأول</option>
+                            <option value="2">الثاني</option>
+                            <option value="3">الثالث</option>
+                            <option value="4">الرابع</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary">حفظ وتفعيل الحساب</button>
+                    <button type="button" class="btn-cancel" onclick="closeModal('studentModal')">تراجع</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+        </div>
+
+        <div class="table-card">
+            <table class="student-table">
+                <thead>
+                    <tr>
+                        <th>الكود (ID)</th>
+                        <th>اسم الطالب</th>
+                        <th>الفرقة الدراسية</th>
+                        <th>القسم</th>
+                        <th>الحالة</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody id="studentTableBody">
+                   
+                    {% for s in students %}
+<tr>
+    <td>#{{ s["Student_ID"] }}</td>
+    <td>{{ s["Full_Name"] }}</td>
+    <td>{{ s["Stud_Level"] }}</td>
+    <td>{{ s["Department_Name"] }}</td>
+    <td>نشط</td>
+    <td>
+  <a href="{{ url_for('view_student', student_id=s.Student_ID) }}" class="btn-action btn-view">
+    <i class="fas fa-eye"></i>
+</a>
+
+<a href="{{ url_for('edit_student', student_id=s.Student_ID) }}" class="btn-action btn-edit">
+    <i class="fas fa-edit"></i>
+</a>
+
+<form action="/delete_student/{{ s['Student_ID'] }}" method="POST" style="display:inline;">
+    <button class="btn-action btn-delete" onclick="return confirm('هل أنت متأكد؟')">
+        <i class="fas fa-trash-alt"></i>
+    </button>
+</form>
+</td>
+</tr>
+{% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <script>
+        // وظيفة البحث والفلترة الذكية
+        function filterTable() {
+            let input = document.getElementById("studentSearch").value.toUpperCase();
+            let year = document.getElementById("yearFilter").value;
+            let dept = document.getElementById("deptFilter").value;
+            let rows = document.getElementById("studentTableBody").getElementsByTagName("tr");
+
+            for (let i = 0; i < rows.length; i++) {
+                let nameCell = rows[i].getElementsByTagName("td")[1];
+                let idCell = rows[i].getElementsByTagName("td")[0];
+                let yearCell = rows[i].getElementsByTagName("td")[2];
+                let deptCell = rows[i].getElementsByTagName("td")[3];
+
+                if (nameCell && idCell) {
+                    let nameTxt = nameCell.textContent || nameCell.innerText;
+                    let idTxt = idCell.textContent || idCell.innerText;
+                    let yearTxt = yearCell.textContent || yearCell.innerText;
+                    let deptTxt = deptCell.textContent || deptCell.innerText;
+
+                    let matchSearch = nameTxt.toUpperCase().indexOf(input) > -1 || idTxt.toUpperCase().indexOf(input) > -1;
+                    let matchYear = year === "" || yearTxt.indexOf(year) > -1;
+                    let matchDept = dept === "" || deptTxt.indexOf(dept) > -1;
+
+                    rows[i].style.display = (matchSearch && matchYear && matchDept) ? "" : "none";
+                }
+            }
+        }
+
+        // حذف طالب مع رسالة تأكيد
+        function deleteStudent(btn, name) {
+            Swal.fire({
+                title: 'هل أنت متأكد؟',
+                text: `سيتم حذف بيانات الطالب "${name}" نهائياً من النظام!`,
+                icon: 'warning',
+                showCancelButton: true,
+                confirmButtonColor: '#fa896b',
+                cancelButtonColor: '#7c8fac',
+                confirmButtonText: 'نعم، احذف',
+                cancelButtonText: 'إلغاء'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    btn.closest('tr').remove();
+                    Swal.fire('تم الحذف!', 'تمت إزالة الطالب من قاعدة البيانات.', 'success');
+                }
+            });
+        }
+
+        // الوظائف الأخرى (تجريبية)
+        function viewProfile(name) { Swal.fire('الملف الشخصي', `فتح صفحة الطالب: ${name}`, 'info'); }
+        function editStudent(name) { Swal.fire('تعديل البيانات', `فتح نافذة التعديل لـ: ${name}`, 'question'); }
+        function openAddModal() { Swal.fire('إضافة طالب', 'تفتح هنا نفس نافذة Dashboard لإضافة البيانات', 'success'); }
+    </script>
+       <script>
+        const openModal = (id) => document.getElementById(id).style.display = 'flex';
+        const closeModal = (id) => document.getElementById(id).style.display = 'none';
+
+        document.getElementById('addStudentBtn').onclick = () => openModal('studentModal');
+        // هنا يمكن إضافة مودالز أخرى للأقسام والتقارير
+    </script>
+</body>
+</html>

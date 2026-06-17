@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>تقديم عذر طبي | بوابة الطالب</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+     <link rel="stylesheet" href="{{ url_for('static', filename='css/student_excuse.css') }}">
+</head>
+<body>
+
+    <div class="form-container">
+        <header class="form-header">
+            <div class="back-btn">
+                <a href="student_home.html"><i class="fas fa-arrow-right"></i> العودة للرئيسية</a>
+            </div>
+            <h1><i class="fas fa-notes-medical"></i> تقديم طلب عذر طبي</h1>
+            <p>برجاء ملء البيانات بدقة ورفع المستندات الرسمية ليتم مراجعتها من قبل الإدارة الطبية.</p>
+        </header>
+
+        <main class="form-card">
+            <form action="upload_excuse.php" method="POST" enctype="multipart/form-data">
+                
+                <div class="form-grid">
+                    <div class="input-group">
+                        <label>نوع العذر</label>
+                        <select name="excuse_type" required>
+                            <option value="" disabled selected>اختر نوع العذر</option>
+                            <option value="exam">غياب عن امتحان</option>
+                            <option value="lecture">غياب عن محاضرات</option>
+                            <option value="midterm">غياب عن ميدتيرم</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label>تاريخ الغياب</label>
+                        <input type="date" name="excuse_date" required>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label>المادة / المواد المتعلقة بالعذر</label>
+                    <input type="text" name="subject_name" placeholder="مثال: برمجة بايثون، هياكل بيانات" required>
+                </div>
+
+                <div class="input-group">
+                    <label>وصف الحالة (اختياري)</label>
+                    <textarea name="description" rows="4" placeholder="اكتب تفاصيل إضافية قد تفيد في مراجعة طلبك..."></textarea>
+                </div>
+
+                <div class="upload-section">
+                    <label>رفع الشهادة الطبية (صورة أو PDF)</label>
+                    <div class="upload-box" id="uploadBox">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p>اضغط هنا أو اسحب الملف لرفعه</p>
+                        <input type="file" name="medical_file" id="fileInput" accept=".jpg,.png,.pdf" required>
+                        <span id="fileName">لم يتم اختيار ملف بعد</span>
+                    </div>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="submit-btn">إرسال الطلب للمراجعة</button>
+                    <button type="reset" class="reset-btn">مسح البيانات</button>
+                </div>
+            </form>
+        </main>
+    </div>
+
+    <script>
+        // سكريبت بسيط لإظهار اسم الملف عند اختياره
+        const fileInput = document.getElementById('fileInput');
+        const fileName = document.getElementById('fileName');
+        fileInput.onchange = () => {
+            if (fileInput.files.length > 0) {
+                fileName.innerText = "الملف المختار: " + fileInput.files[0].name;
+                fileName.style.color = "#13deb9";
+            }
+        };
+    </script>
+
+</body>
+</html>

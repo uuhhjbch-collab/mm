@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الأقسام | System Settings</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/System.css') }}">
+</head>
+<body>
+
+    <div class="pro-container">
+        <header class="main-header">
+            <div class="title-area">
+                <h1>إدارة الأقسام الأكاديمية</h1>
+                <p>توصيف الهيكل التنظيمي للكلية ورؤساء الأقسام</p>
+            </div>
+            <button class="btn-premium add-btn" id="openAddModal">
+                <i class="fas fa-plus-square"></i>
+                <span>إضافة قسم جديد</span>
+            </button>
+        </header>
+
+        <div class="glass-card">
+            <table class="premium-table">
+                <thead>
+                    <tr>
+                        <th>كود القسم</th>
+                        <th>اسم القسم</th>
+                        <th>رئيس القسم</th>
+                        <th>الإجراءات</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><span class="code-badge">CS</span></td>
+                        <td class="dept-name">علوم الحاسب</td>
+                        <td>
+                            <div class="boss-info">
+                                <img src="https://ui-avatars.com/api/?name=A+A&background=5d87ff&color=fff" alt="avatar">
+                                <span>د. أحمد علي عبد الله</span>
+                            </div>
+                        </td>
+                        <td><button class="edit-action"><i class="fas fa-edit"></i> تعديل</button></td>
+                    </tr>
+                    <tr>
+                        <td><span class="code-badge">IS</span></td>
+                        <td class="dept-name">نظم المعلومات</td>
+                        <td>
+                            <div class="boss-info">
+                                <img src="https://ui-avatars.com/api/?name=M+K&background=13deb9&color=fff" alt="avatar">
+                                <span>د. محمد خالد حسن</span>
+                            </div>
+                        </td>
+                        <td><button class="edit-action"><i class="fas fa-edit"></i> تعديل</button></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="deptModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="modalTitle"><i class="fas fa-plus-circle"></i> إضافة قسم جديد</h2>
+                <button class="close-modal" id="closeX">&times;</button>
+            </div>
+            
+            <form action="save_dept.php" method="POST" class="modal-form">
+                <div class="form-row">
+                    <div class="input-group">
+                        <label>كود القسم</label>
+                        <div class="field-wrapper">
+                            <i class="fas fa-hashtag"></i>
+                            <input type="text" name="Dept_Code" placeholder="مثال: CS" required>
+                        </div>
+                    </div>
+                    <div class="input-group">
+                        <label>اسم القسم</label>
+                        <div class="field-wrapper">
+                            <i class="fas fa-university"></i>
+                            <input type="text" name="Dept_Name" placeholder="الاسم بالكامل" required>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="input-group">
+                        <label>رئيس القسم</label>
+                        <div class="field-wrapper">
+                            <i class="fas fa-user-tie"></i>
+                            <select name="Dept_Manager">
+                                <option value="" disabled selected>اختر الدكتور المسئول</option>
+                                <option value="1">د. أحمد علي عبد الله</option>
+                                <option value="2">د. محمد خالد حسن</option>
+                                <option value="3">د. ليلى محمود صبحي</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="submit" class="btn-premium">
+                        <i class="fas fa-save"></i>
+                        <span>حفظ البيانات</span>
+                    </button>
+                    <button type="button" class="btn-cancel" id="closeBtn">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const modal = document.getElementById('deptModal');
+        const openAddBtn = document.getElementById('openAddModal');
+        const editBtns = document.querySelectorAll('.edit-action');
+        const closeX = document.getElementById('closeX');
+        const closeBtn = document.getElementById('closeBtn');
+
+        // فتح للإضافة
+        openAddBtn.onclick = () => {
+            document.getElementById('modalTitle').innerHTML = '<i class="fas fa-plus-circle"></i> إضافة قسم جديد';
+            modal.style.display = 'flex';
+        };
+
+        // فتح للتعديل
+        editBtns.forEach(btn => {
+            btn.onclick = () => {
+                document.getElementById('modalTitle').innerHTML = '<i class="fas fa-edit"></i> تعديل بيانات القسم';
+                modal.style.display = 'flex';
+            };
+        });
+
+        // إغلاق
+        [closeX, closeBtn].forEach(e => e.onclick = () => modal.style.display = 'none');
+        window.onclick = (event) => { if (event.target == modal) modal.style.display = 'none'; };
+    </script>
+
+</body>
+</html>

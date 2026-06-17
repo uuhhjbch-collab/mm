@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الموظفون والصلاحيات | Pro Settings</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+     <link rel="stylesheet" href="{{ url_for('static', filename='css/Staff.css') }}">
+</head>
+<body>
+
+    <div class="pro-container">
+        
+        <section class="pro-section">
+            <div class="section-header">
+                <h2>قائمة الكادر الأكاديمي (Staff)</h2>
+                <button class="btn-main" id="addStaffBtn"><i class="fas fa-user-plus"></i> إضافة موظف</button>
+            </div>
+            <div class="glass-card">
+                <table class="pro-table">
+                    <thead>
+                        <tr>
+                            <th>الاسم</th>
+                            <th>القسم</th>
+                            <th>الوظيفة</th>
+                            <th>التواصل</th>
+                            <th>تعديل</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td class="f-bold">أ.د/ خالد غانم</td>
+                            <td><span class="tag-dept">علوم الحاسب</span></td>
+                            <td>أستاذ مساعد</td>
+                            <td class="email-text">k.ghanem@univ.edu</td>
+                            <td><button class="mini-edit staff-edit-trigger"><i class="fas fa-pencil-alt"></i></button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="pro-section warning-zone">
+            <div class="section-header">
+                <h2>إدارة صلاحيات الوصول (User Roles)</h2>
+                <span class="security-note"><i class="fas fa-shield-alt"></i> منطقة حساسة</span>
+            </div>
+            <div class="glass-card">
+                <table class="pro-table">
+                    <thead>
+                        <tr>
+                            <th>المستخدم</th>
+                            <th>الصلاحية الحالية</th>
+                            <th>آخر نشاط</th>
+                            <th>تغيير الصلاحية</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div class="user-cell">
+                                    <div class="u-avatar">AD</div>
+                                    <span>المدير التقني</span>
+                                </div>
+                            </td>
+                            <td><span class="role-badge admin">Super Admin</span></td>
+                            <td class="time-text">متصل الآن</td>
+                            <td><button class="btn-danger-action role-edit-trigger">Edit Role</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+    </div>
+
+    <div class="modal-overlay" id="staffModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="staffModalTitle"><i class="fas fa-user-tie"></i> إضافة عضو هيئة تدريس</h2>
+                <button class="close-modal" onclick="closeModal('staffModal')">&times;</button>
+            </div>
+            <form action="save_staff.php" method="POST" class="modal-form">
+                <div class="form-row">
+                    <div class="input-group">
+                        <label>الاسم بالكامل</label>
+                        <input type="text" name="Staff_Name" placeholder="أ.د/ ..." required>
+                    </div>
+                    <div class="input-group">
+                        <label>القسم</label>
+                        <select name="Dept_ID">
+                            <option value="1">علوم الحاسب</option>
+                            <option value="2">نظم المعلومات</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="input-group">
+                        <label>الوظيفة</label>
+                        <input type="text" name="Job_Title" placeholder="مثال: معيد / أستاذ" required>
+                    </div>
+                    <div class="input-group">
+                        <label>البريد الإلكتروني</label>
+                        <input type="email" name="Email" placeholder="name@univ.edu" required>
+                    </div>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn-main">حفظ البيانات</button>
+                    <button type="button" class="btn-cancel" onclick="closeModal('staffModal')">إلغاء</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="roleModal">
+        <div class="modal-card mini">
+            <div class="modal-header">
+                <h2><i class="fas fa-user-shield"></i> تعديل صلاحيات الوصول</h2>
+                <button class="close-modal" onclick="closeModal('roleModal')">&times;</button>
+            </div>
+            <form action="update_role.php" method="POST">
+                <div class="input-group">
+                    <label>اختر مستوى الصلاحية للمستخدم</label>
+                    <select name="New_Role" class="large-select">
+                        <option value="admin">Super Admin (كامل الصلاحيات)</option>
+                        <option value="staff">Staff User (إدخال بيانات فقط)</option>
+                        <option value="viewer">Viewer (عرض فقط)</option>
+                    </select>
+                </div>
+                <div class="modal-actions" style="margin-top: 20px;">
+                    <button type="submit" class="btn-danger-action" style="width: 100%; border: none; background: var(--primary); color: white;">تحديث الصلاحية</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function openModal(id) { document.getElementById(id).style.display = 'flex'; }
+        function closeModal(id) { document.getElementById(id).style.display = 'none'; }
+
+        // تشغيل أزرار الموظفين
+        document.getElementById('addStaffBtn').onclick = () => {
+            document.getElementById('staffModalTitle').innerText = 'إضافة عضو هيئة تدريس جديد';
+            openModal('staffModal');
+        };
+        document.querySelectorAll('.staff-edit-trigger').forEach(b => b.onclick = () => {
+            document.getElementById('staffModalTitle').innerText = 'تعديل بيانات الموظف';
+            openModal('staffModal');
+        });
+
+        // تشغيل أزرار الصلاحيات
+        document.querySelectorAll('.role-edit-trigger').forEach(b => b.onclick = () => openModal('roleModal'));
+
+        // إغلاق عند الضغط بره
+        window.onclick = (e) => { if(e.target.classList.contains('modal-overlay')) e.target.style.display = 'none'; }
+    </script>
+
+</body>
+</html>

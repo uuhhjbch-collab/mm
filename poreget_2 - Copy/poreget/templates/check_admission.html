@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>الاستعلام عن الطلب</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/check_admission.css') }}">
+</head>
+<body>
+
+<div class="box">
+    <h2>الاستعلام عن حالة الطلب</h2>
+    <p class="subtitle">أدخل رقمك القومي لمعرفة حالة قبولك بالكلية</p>
+
+    <form method="POST">
+        <div class="input-group">
+            <i class="fas fa-id-card"></i>
+            <input type="text" 
+                   name="national_id" 
+                   placeholder="ادخل الرقم القومي" 
+                   maxlength="14"
+                   required>
+        </div>
+
+        <button type="submit">
+            <i class="fas fa-search"></i> استعلام
+        </button>
+    </form>
+
+    {% if data %}
+    <div class="result">
+        <h3><i class="fas fa-user-graduate"></i> {{ data.student_name }}</h3>
+        
+        <p><i class="fas fa-university"></i> القسم: <strong>{{ data.dept }}</strong></p>
+
+        <p>
+            الحالة:
+            {% if data.Admission_Status == 'Pending' %}
+                <span class="status-badge pending">⏳ قيد المراجعة</span>
+            {% elif data.Admission_Status == 'Accepted' %}
+                <span class="status-badge success">✅ تم القبول</span>
+            {% else %}
+                <span class="status-badge reject">❌ تم الرفض</span>
+            {% endif %}
+        </p>
+    </div>
+    {% endif %}
+
+</div>
+
+</body>
+</html>

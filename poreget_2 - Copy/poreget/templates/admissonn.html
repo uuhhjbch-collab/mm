@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مركز إدارة الطلبات | UniPortal Pro</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet"
+          href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link rel="stylesheet"
+          href="{{ url_for('static', filename='css/admissonn.css') }}">
+</head>
+
+<body>
+
+<div class="pro-wrapper">
+
+    <!-- الكروت -->
+    <div class="summary-cards">
+
+        <div class="s-card medical">
+            <div class="s-icon">
+                <i class="fas fa-notes-medical"></i>
+            </div>
+
+            <div class="s-details">
+                <h3>{{ medical_count }}</h3>
+                <p>أعذار طبية جديدة</p>
+            </div>
+        </div>
+
+        <div class="s-card appeal">
+            <div class="s-icon">
+                <i class="fas fa-balance-scale"></i>
+            </div>
+
+            <div class="s-details">
+                <h3>{{ appeal_count }}</h3>
+                <p>تظلمات معلقة</p>
+            </div>
+        </div>
+
+        <div class="s-card all">
+            <div class="s-icon">
+                <i class="fas fa-check-circle"></i>
+            </div>
+
+            <div class="s-details">
+                <h3>{{ completed_count }}</h3>
+                <p>طلبات مكتملة</p>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- المحتوى -->
+    <div class="content-box">
+
+        <div class="box-header">
+
+            <div class="header-text">
+                <h2>مركز إدارة طلبات الطلاب</h2>
+
+                <span>
+                    مراجعة الأعذار الطبية والتظلمات والشكاوى
+                </span>
+            </div>
+
+            <div class="search-bar">
+                <i class="fas fa-search"></i>
+
+                <input type="text"
+                       placeholder="بحث باسم الطالب أو المادة...">
+            </div>
+
+        </div>
+
+        <!-- الجدول -->
+        <div class="table-responsive">
+
+            <table class="complaints-table">
+
+                <thead>
+
+                <tr>
+                    <th>رقم الطلب</th>
+                    <th>الطالب</th>
+                    <th>النوع</th>
+                    <th>المادة</th>
+                    <th>السبب</th>
+                    <th>المرفق</th>
+                    <th>الحالة</th>
+                    <th>الإجراءات</th>
+                </tr>
+
+                </thead>
+
+                <tbody>
+
+                {% for item in requests %}
+
+                <tr>
+
+                    <!-- رقم الطلب -->
+                    <td>
+                        <span class="ticket-id">
+                            #REQ-{{ item.request_id }}
+                        </span>
+                    </td>
+
+                    <!-- الطالب -->
+                    <td>
+
+                        <div class="student-profile">
+
+                            <div class="avatar">
+                                {{ item.Full_Name[0] }}
+                            </div>
+
+                            <div class="info">
+
+                                <span class="name">
+                                    {{ item.Full_Name }}
+                                </span>
+
+                                <span class="id">
+                                    ID: {{ item.Student_ID }}
+                                </span>
+
+                            </div>
+
+                        </div>
+
+                    </td>
+
+                    <!-- النوع -->
+                    <td>
+
+                        {% if item.req_type == 'medical' %}
+
+                            <span class="tag medical-tag">
+                                عذر طبي
+                            </span>
+
+                        {% else %}
+
+                            <span class="tag appeal-tag">
+                                شكوى / تظلم
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <!-- المادة -->
+                    <td>
+
+                        <strong>
+                            {{ item.complaint_subject }}
+                        </strong>
+
+                    </td>
+
+                    <!-- السبب -->
+                    <td>
+
+                        <a href="#"
+                           class="view-file"
+
+                           onclick="openReasonModal(
+                               `{{ item.complaint_subject }}`,
+                               `{{ item.Complaint_Text }}`
+                           )">
+
+                            <i class="fas fa-eye"></i>
+
+                            عرض السبب
+
+                        </a>
+
+                    </td>
+
+                    <!-- المرفق -->
+                    <td>
+
+                        {% if item.attachment %}
+
+                        <a href="{{ url_for('static', filename='uploads/' + item.attachment) }}"
+                           target="_blank"
+                           class="view-file">
+
+                            <i class="fas fa-image"></i>
+
+                            عرض المرفق
+
+                        </a>
+
+                        {% else %}
+
+                        <span style="color:#999;">
+                            لا يوجد
+                        </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <!-- الحالة -->
+                    <td>
+
+                        {% if item.Status == 'Pending' or item.Status == 'Open' %}
+
+                            <span class="status-badge new">
+                                جديد
+                            </span>
+
+                        {% elif item.Status == 'Approved' or item.Status == 'Closed' %}
+
+                            <span class="status-badge done">
+                                تمت المعالجة
+                            </span>
+
+                        {% else %}
+
+                            <span class="status-badge reject">
+                                مرفوض
+                            </span>
+
+                        {% endif %}
+
+                    </td>
+
+                    <!-- الإجراءات -->
+                    <td class="actions-cell">
+
+                        <button class="c-btn decision"
+
+                                onclick="openDecisionModal(
+                                    '#REQ-{{ item.request_id }}',
+                                    '{{ item.Full_Name }}',
+                                    '{{ item.req_type }}'
+                                )">
+
+                            <i class="fas fa-gavel"></i>
+
+                            اتخاذ قرار
+
+                        </button>
+                        <form action="{{ url_for('admin_delete_request') }}"
+          method="POST"
+          onsubmit="return confirm('هل أنت متأكد من حذف الطلب؟');"
+          style="margin-top:10px;">
+
+        <input type="hidden" name="request_type" value="delete">
+<input type="hidden" name="request_id" value="{{ item.request_id }}">
+
+        <button type="submit"
+                class="c-btn delete-btn">
+
+            <i class="fas fa-trash"></i>
+
+            حذف الطلب
+
+        </button>
+
+    </form>
+
+
+                    </td>
+
+                </tr>
+
+                {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- مودال اتخاذ القرار -->
+<div class="modal-overlay" id="decisionModal">
+
+    <div class="modal-card">
+
+        <div class="modal-header">
+
+            <h2>
+                <i class="fas fa-balance-scale"></i>
+                معالجة الطلب الرسمي
+            </h2>
+
+            <button class="close-modal"
+                    onclick="closeModal()">
+
+                &times;
+
+            </button>
+
+        </div>
+
+        <div class="modal-body">
+
+            <div class="req-info">
+
+                <p>
+                    رقم الطلب:
+                    <strong id="m_ticket"></strong>
+                </p>
+
+                <p>
+                    الطالب:
+                    <strong id="m_student"></strong>
+                </p>
+
+            </div>
+
+            <form id="decisionForm"
+                  action="/update_request"
+                  method="POST">
+
+                <input type="hidden"
+                       name="request_id"
+                       id="hiddenRequestId">
+
+                <div class="input-group">
+
+                    <label>
+                        الإجراء المطلوب
+                    </label>
+
+                    <select id="statusSelect"
+                            name="final_status"
+                            onchange="toggleReasonField()">
+
+                        <option value="approved">
+                            قبول الطلب ✅
+                        </option>
+
+                        <option value="rejected">
+                            رفض الطلب ❌
+                        </option>
+
+                    </select>
+
+                </div>
+
+                <!-- سبب الرفض -->
+                <div id="reasonField"
+                     class="input-group"
+                     style="display:none;">
+
+                    <label style="color:red;font-weight:bold;">
+
+                        سبب الرفض
+
+                    </label>
+
+                    <textarea id="rejectionReason"
+                              name="admin_note"
+                              rows="4"
+
+                              placeholder="اكتب سبب الرفض هنا...">
+                    </textarea>
+
+                </div>
+
+                <!-- الأزرار -->
+                <div class="modal-actions">
+
+                    <button type="submit"
+                            class="btn-save">
+
+                        حفظ القرار
+
+                    </button>
+
+                    <button type="button"
+                            class="btn-cancel"
+                            onclick="closeModal()">
+
+                        إلغاء
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+<!-- مودال عرض السبب -->
+<div class="modal-overlay" id="reasonModal">
+
+    <div class="modal-card">
+
+        <div class="modal-header">
+
+            <h2>
+                <i class="fas fa-file-alt"></i>
+                تفاصيل الطلب
+            </h2>
+
+            <button class="close-modal"
+                    onclick="closeReasonModal()">
+
+                &times;
+
+            </button>
+
+        </div>
+
+        <div class="modal-body">
+
+            <h3 id="reasonTitle"
+                style="margin-bottom:15px;">
+            </h3>
+
+            <div id="reasonText"
+
+                 style="
+                    background:#f5f7fb;
+                    padding:15px;
+                    border-radius:12px;
+                    line-height:2;
+                    color:#333;
+                 ">
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+function openDecisionModal(ticket, student, type) {
+
+    document.getElementById('m_ticket').innerText = ticket;
+
+    document.getElementById('m_student').innerText = student;
+
+    document.getElementById(
+        'hiddenRequestId'
+    ).value = ticket;
+
+    document.getElementById(
+        'decisionModal'
+    ).style.display = 'flex';
+
+    document.getElementById(
+        'statusSelect'
+    ).value = 'approved';
+
+    toggleReasonField();
+}
+
+function closeModal() {
+
+    document.getElementById(
+        'decisionModal'
+    ).style.display = 'none';
+}
+
+function openReasonModal(title, text) {
+
+    document.getElementById(
+        "reasonTitle"
+    ).innerText = title;
+
+    document.getElementById(
+        "reasonText"
+    ).innerText = text;
+
+    document.getElementById(
+        "reasonModal"
+    ).style.display = "flex";
+}
+
+function closeReasonModal() {
+
+    document.getElementById(
+        "reasonModal"
+    ).style.display = "none";
+}
+
+function toggleReasonField() {
+
+    const status =
+        document.getElementById(
+            'statusSelect'
+        ).value;
+
+    const field =
+        document.getElementById(
+            'reasonField'
+        );
+
+    const textarea =
+        document.getElementById(
+            'rejectionReason'
+        );
+
+    if (status === 'rejected') {
+
+        field.style.display = 'block';
+
+        textarea.setAttribute(
+            'required',
+            'true'
+        );
+
+    } else {
+
+        field.style.display = 'none';
+
+        textarea.removeAttribute(
+            'required'
+        );
+    }
+}
+
+document.getElementById(
+    'decisionForm'
+).onsubmit = function(e) {
+
+    const status =
+        document.getElementById(
+            'statusSelect'
+        ).value;
+
+    const reason =
+        document.getElementById(
+            'rejectionReason'
+        ).value;
+
+    if (
+        status === 'rejected'
+        &&
+        reason.trim() === ""
+    ) {
+
+        e.preventDefault();
+
+        alert(
+            "من فضلك ادخل سبب الرفض"
+        );
+    }
+};
+
+window.onclick = (e) => {
+
+    if (e.target.id === 'decisionModal') {
+        closeModal();
+    }
+
+    if (e.target.id === 'reasonModal') {
+        closeReasonModal();
+    }
+}
+
+</script>
+
+</body>
+</html>

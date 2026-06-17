@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>اختبارات القبول | Admission Exams</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/Entrance.css') }}">
+</head>
+<body>
+
+    <div class="main-wrapper">
+        <div class="stats-header">
+            <div class="stat-card">
+                <div class="stat-icon blue"><i class="fas fa-pen-nib"></i></div>
+                <div class="stat-info"><h3>85</h3><p>إجمالي المختبرين</p></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon green"><i class="fas fa-user-check"></i></div>
+                <div class="stat-info"><h3>60</h3><p>ناجح</p></div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-icon red"><i class="fas fa-user-times"></i></div>
+                <div class="stat-info"><h3>12</h3><p>راسب / غائب</p></div>
+            </div>
+        </div>
+
+        <div class="content-card">
+            <div class="card-header">
+                <h2>رصد درجات اختبارات القبول</h2>
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" id="examSearch" onkeyup="searchExams()" placeholder="بحث باسم الطالب أو الكود...">
+                </div>
+            </div>
+
+            <div class="table-responsive">
+                <table class="premium-table" id="examsTable">
+                    <thead>
+                        <tr>
+                            <th>الطالب (الكود)</th>
+                            <th>نوع الاختبار</th>
+                            <th>حالة الحضور</th>
+                            <th>الدرجة</th>
+                            <th>الحالة النهائية</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>
+                                <div class="student-info">
+                                    <span class="s-name">محمد خالد حسن</span>
+                                    <span class="s-code">ID-9920</span>
+                                </div>
+                            </td>
+                            <td>اللغة الإنجليزية</td>
+                            <td><span class="presence-badge present">حاضر</span></td>
+                            <td><strong>85/100</strong></td>
+                            <td><span class="result-badge pass">ناجح</span></td>
+                            <td>
+                                <div class="actions-wrapper">
+                                    <button class="act-btn edit" title="تعديل الدرجة" onclick="openResultModal('محمد خالد حسن', '85', 'present')">
+                                        <i class="fas fa-edit"></i>
+                                    </button>
+                                    <button class="act-btn add" title="إضافة نتيجة" onclick="openResultModal('محمد خالد حسن', '', '')">
+                                        <i class="fas fa-plus-circle"></i>
+                                    </button>
+                                </div>
+                            </td>
+                        </tr>
+                        <tr>
+                            <td>
+                                <div class="student-info">
+                                    <span class="s-name">محمود إبراهيم</span>
+                                    <span class="s-code">ID-9925</span>
+                                </div>
+                            </td>
+                            <td>اختبار ذكاء IQ</td>
+                            <td><span class="presence-badge absent">غائب</span></td>
+                            <td><strong>0</strong></td>
+                            <td><span class="result-badge fail">راسب</span></td>
+                            <td>
+                                <div class="actions-wrapper">
+                                    <button class="act-btn edit" onclick="openResultModal('محمود إبراهيم', '0', 'absent')"><i class="fas fa-edit"></i></button>
+                                </div>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="resultModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2><i class="fas fa-file-signature"></i> رصد درجة الاختبار</h2>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <p>الطالب: <strong id="modal_student_name"></strong></p>
+                
+                <div class="input-group">
+                    <label>حالة الحضور</label>
+                    <select id="modal_presence">
+                        <option value="present">حاضر</option>
+                        <option value="absent">غائب</option>
+                    </select>
+                </div>
+
+                <div class="input-group">
+                    <label>الدرجة (من 100)</label>
+                    <input type="number" id="modal_score" placeholder="مثلاً: 75">
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button class="save-btn" onclick="saveResult()">حفظ النتيجة</button>
+                <button class="cancel-btn" onclick="closeModal()">إلغاء</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openResultModal(name, score, presence) {
+            document.getElementById('modal_student_name').innerText = name;
+            document.getElementById('modal_score').value = score;
+            document.getElementById('modal_presence').value = presence || 'present';
+            document.getElementById('resultModal').style.display = "flex";
+        }
+
+        function closeModal() {
+            document.getElementById('resultModal').style.display = "none";
+        }
+
+        function saveResult() {
+            const score = document.getElementById('modal_score').value;
+            const presence = document.getElementById('modal_presence').value;
+            
+            if (presence === 'present' && (score === '' || score < 0 || score > 100)) {
+                alert("برجاء إدخال درجة صحيحة بين 0 و 100");
+                return;
+            }
+
+            alert(`تم رصد النتيجة بنجاح!\nالحالة: ${presence === 'present' ? 'حاضر' : 'غائب'}\nالدرجة: ${score}`);
+            closeModal();
+        }
+
+        function searchExams() {
+            let input = document.getElementById("examSearch").value.toLowerCase();
+            let rows = document.querySelectorAll("#examsTable tbody tr");
+            rows.forEach(row => {
+                row.style.display = row.innerText.toLowerCase().includes(input) ? "" : "none";
+            });
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>مركز الطلبات والدعم | بوابة الطالب</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+     <link rel="stylesheet" href="{{ url_for('static', filename='css/student_complaints.css') }}">
+</head>
+<body>
+
+    <div class="support-container">
+        <header class="page-header">
+            <div class="header-info">
+                <h1><i class="fas fa-envelopes-bulk"></i> مركز الطلبات والدعم</h1>
+                <p>ارسل أعذارك الطبية، تظلماتك، أو شكواك من مكان واحد</p>
+            </div>
+            <a href="{{ url_for('home') }}"><i class="fas fa-home"></i> الرئيسية</a>
+        </header>
+
+        <div class="support-grid">
+            <section class="form-section">
+                <div class="card">
+                    <h3><i class="fas fa-plus-circle"></i> إنشاء طلب جديد</h3>
+                    <form action="{{ url_for('process_request') }}" method="POST" enctype="multipart/form-data">
+                        
+                        <div class="input-group">
+                            <label>نوع الطلب</label>
+                            <select id="requestType" name="request_type" onchange="toggleFields()" required>
+                                <option value="" disabled selected>-- اختر النوع --</option>
+                                <option value="medical">عذر طبي (رفع شهادة صحية)</option>
+                                <option value="appeal">تظلم من نتيجة</option>
+                                <option value="complaint">شكوى عامة / أخرى</option>
+                            </select>
+                        </div>
+
+                        <div id="subjectField" class="input-group hidden">
+                            <label>المادة المتعلقة بالطلب</label>
+                            <input type="text" name="subject_name" placeholder="مثال: برمجة بايثون">
+                        </div>
+
+                        <div class="input-group">
+                            <label>شرح الطلب أو السبب</label>
+                            <textarea name="details" rows="4" placeholder="اشرح تفاصيل طلبك هنا..." required></textarea>
+                        </div>
+
+                        <div id="fileField" class="upload-section hidden">
+                            <label>رفع صورة العذر الطبي (المستند الرسمي)</label>
+                            <div class="upload-box-wrapper">
+                                <div class="upload-box">
+                                    <i class="fas fa-camera-retro"></i>
+                                    <p id="uploadText">اضغط هنا لالتقاط صورة أو رفع ملف</p>
+                                    <input type="file" name="attachment" id="medicalInput" accept="image/*,.pdf" onchange="updateFileName()">
+                                </div>
+                                <div id="filePreview" class="file-info">
+                                    <i class="fas fa-file-image"></i> 
+                                    <span id="fileNameDisplay">لم يتم اختيار ملف بعد</span>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-submit">إرسال الطلب للمراجعة</button>
+                    </form>
+                </div>
+            </section>
+
+            <section class="status-section">
+                <div class="card">
+                    <h3><i class="fas fa-tasks"></i> متابعة طلباتي السابقة</h3>
+                   <div class="request-history">
+
+{% for req in requests %}
+
+<div class="history-item">
+
+    <div class="item-top">
+
+        <span class="tag">
+            {{ req.request_type }}
+        </span>
+
+        <span class="status-badge">
+            {{ req.status }}
+        </span>
+
+    </div>
+
+    <p class="item-desc">
+        {{ req.details }}
+    </p>
+
+    {% if req.subject_name %}
+    <p>
+        المادة:
+        {{ req.subject_name }}
+    </p>
+    {% endif %}
+
+    <div class="item-footer">
+
+        <span class="item-date">
+            {{ req.created_at }}
+        </span>
+
+        {% if req.attachment %}
+        <a href="{{ url_for(   'static',filename='uploads/' + req.attachment  ) }}"  target="_blank" class="view-file">
+
+            <i class="fas fa-image"></i>
+            عرض المرفق
+
+        </a>
+       
+        {% endif %}
+         <form action="{{ url_for('student_delete_request') }}"
+      method="POST"
+      onsubmit="return confirm('هل أنت متأكد من حذف الطلب؟');"
+      style="margin-top:10px;">
+
+     <input type="hidden" name="request_type" value="complaint">
+     <input type="hidden" name="request_type" value="medical">
+
+    <button type="submit" class="delete-btn">
+
+        <i class="fas fa-trash"></i>
+        حذف الطلب
+
+    </button>
+</form>
+
+    </div>
+
+    {% if req.admin_reply %}
+    <div class="admin-note">
+
+        <strong>رد الإدارة:</strong>
+
+        {{ req.admin_reply }}
+
+    </div>
+    {% endif %}
+
+</div>
+
+{% endfor %}
+
+</div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+  <script>
+
+function toggleFields() {
+
+    const type =
+    document.getElementById('requestType').value;
+
+    const subjectField =
+    document.getElementById('subjectField');
+
+    const fileField =
+    document.getElementById('fileField');
+
+    const subjectInput =
+    document.querySelector('input[name="subject_name"]');
+
+    const fileInput =
+    document.getElementById('medicalInput');
+
+    // ===== المادة =====
+    if (type === 'medical' || type === 'appeal') {
+
+        subjectField.classList.remove('hidden');
+        subjectInput.required = true;
+
+    } else {
+
+        subjectField.classList.add('hidden');
+        subjectInput.required = false;
+
+    }
+
+    // ===== الملف =====
+    if (type === 'medical') {
+
+        fileField.classList.remove('hidden');
+        fileInput.required = true;
+
+    } else {
+
+        fileField.classList.add('hidden');
+        fileInput.required = false;
+
+    }
+}
+
+function updateFileName() {
+
+    const input =
+    document.getElementById('medicalInput');
+
+    const display =
+    document.getElementById('fileNameDisplay');
+
+    const text =
+    document.getElementById('uploadText');
+
+    if (input.files.length > 0) {
+
+        display.innerText =
+        "تم اختيار: " + input.files[0].name;
+
+        display.style.color = "#13deb9";
+
+        text.innerText =
+        "تم اختيار الملف بنجاح ✅";
+    }
+}
+
+</script>
+</body>
+</html>

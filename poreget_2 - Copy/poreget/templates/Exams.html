@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة الجداول واللجان | UniPortal</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/Exams.css') }}">
+</head>
+<body>
+
+    <div class="main-wrapper">
+        <div class="page-header">
+            <h1><i class="fas fa-calendar-alt"></i> جداول الامتحانات وتوزيع اللجان</h1>
+            <button class="add-btn-main" onclick="openAddModal()">
+                <i class="fas fa-plus"></i> إضافة امتحان جديد
+            </button>
+        </div>
+
+        <div class="content-card">
+            <div class="table-responsive">
+                <table class="premium-table" id="examsTable">
+                    <thead>
+                        <tr>
+                            <th>المادة (الكود)</th>
+                            <th>التاريخ</th>
+                            <th>لتوقيت (بداية - نهاية)</th>
+                            <th>نوع الامتحان</th>
+                            <th>اللجنة والقاعة</th>
+                            <th>نطاق التوزيع</th>
+                            <th>الإجراءات</th>
+                        </tr>
+                    </thead>
+ <tbody>
+    {% for exam in exams %}
+    <tr>
+        <td>
+            <div class="item-info">
+                <span class="main-text">{{ exam[2] }}</span> <!-- اسم المادة -->
+               
+            </div>
+        </td>
+        <td>
+            <div class="date-time">
+                <span>{{ exam[3] }}</span> <!-- التاريخ -->
+               
+            </div>
+        </td> 
+        <td><span>{{ exam[4] }}</span></td>
+        <td><span class="type-badge">{{ exam[7] }}</span></td> <!-- يمكنك إضافة نوع الامتحان للاستعلام لاحقاً -->
+        <td>
+            <div class="room-info">
+                <strong>{{ exam[5] }}</strong> <!-- القاعة -->
+            </div>
+        </td>
+        <td><span class="dist-tag">من -- إلى --</span></td>
+        <td>
+            <div class="actions-wrapper">
+                <button class="act-btn edit" onclick="editExam(this, '{{ exam[0] }}')">
+                    <i class="fas fa-edit"></i>
+                </button>
+                <button class="act-btn delete" onclick="deleteExam('{{ exam[0] }}')">
+                    <i class="fas fa-trash"></i>
+                </button>
+            </div>
+        </td>
+    </tr>
+    {% endfor %}
+</tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="examModal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h2 id="modalTitle">إضافة امتحان جديد</h2>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body" >
+                <form id="examForm" action="/add_exam" method="POST" class="form-grid">
+
+    
+    
+ <!-- استبدل حقل المادة القديم بهذا الكود -->
+<div class="input-group">
+    <label>المادة</label>
+    <select name="course_id" required>
+        <option value="">-- اختر المادة --</option>
+        {% for course in courses %}
+            <!-- course[0] هو الـ ID و course[1] هو الاسم -->
+            <option value="{{ course[0] }}">{{ course[1] }}</option>
+        {% endfor %}
+    </select>
+</div>
+    <div class="input-group">
+        <label>التاريخ</label>
+        <input type="date" name="exam_date" id="examDate" required>
+    </div>
+
+    <div class="input-group">
+        <label>وقت الامتحان</label>
+        <input type="time" name="exam_time" id="examTime" placeholder="09:00 AM - 11:00 AM" required>
+    </div>
+
+    <div class="input-group">
+        <label>القاعة</label>
+        <input type="text" id="roomName" name="exam_room" placeholder="لجنة 1 - قاعة A" required>
+    </div>
+    <div class="input-group">
+        <label>الترم</label>
+        <input type="text" name="term" placeholder="1 or 2" required>
+    </div>
+
+    <div class="input-group">
+        <label>نوع الامتحان</label>
+        <select name="exam_type">
+            <option value="Midterm">ميد ترم</option>
+            <option value="Practical">عملي</option>
+            <option value="Final">فاينل</option>
+        </select>
+    </div>
+
+    <div class="modal-actions">
+        <button type="submit" class="save-btn">حفظ</button>
+        <button type="button" class="cancel-btn" onclick="closeModal()">إلغاء</button>
+    </div>
+
+</form>
+            </div>
+           
+        </div>
+    </div>
+
+    <script>
+        let editingRow = null;
+
+      function openAddModal() {
+    editingRow = null;
+    const form = document.getElementById('examForm');
+    form.reset();
+    form.action = "/add_exam"; // المسار الافتراضي للإضافة
+    document.getElementById('modalTitle').innerText = "رصد امتحان جديد";
+    document.getElementById('examModal').style.display = 'flex';
+}
+
+function editExam(btn, examId) {
+    editingRow = btn.closest('tr');
+    const form = document.getElementById('examForm');
+    
+    // تغيير عنوان المودال ورابط الإرسال ليكون تعديل
+    document.getElementById('modalTitle').innerText = "تعديل بيانات الامتحان";
+    form.action = `/edit_exam/${examId}`; 
+
+    // سحب البيانات من الصف الحالي ووضعها في الحقول
+    document.getElementById('examDate').value = editingRow.querySelector('.date-time span').innerText;
+    document.getElementById('examTime').value = editingRow.querySelector('.date-time small').innerText;
+    document.getElementById('roomName').value = editingRow.querySelector('.room-info strong').innerText;
+
+    document.getElementById('examModal').style.display = 'flex';
+}
+
+function deleteExam(examId) {
+    if (confirm("هل أنت متأكد من حذف هذا الامتحان نهائياً؟")) {
+        // سيصبح الرابط مثلاً: /delete_exam/5
+        window.location.href = "/delete_exam/" + examId;
+    }
+}
+
+        function closeModal() {
+            document.getElementById('examModal').style.display = 'none';
+        }
+
+        
+
+        function editExam(btn) {
+    editingRow = btn.closest('tr');
+    document.getElementById('modalTitle').innerText = "تعديل بيانات الامتحان";
+
+    document.getElementById('examDate').value =
+        editingRow.querySelector('.date-time span').innerText;
+
+    document.getElementById('examTime').value =
+        editingRow.querySelector('.date-time small').innerText;
+
+    document.getElementById('roomName').value =
+        editingRow.querySelector('.room-info strong').innerText;
+
+    document.getElementById('examModal').style.display = 'flex';
+}
+    </script>
+</body>
+</html>

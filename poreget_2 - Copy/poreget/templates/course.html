@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>إدارة المواد | UniPortal</title>
+
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/course.css') }}">
+</head>
+
+<body>
+
+<div class="main-wrapper">
+
+    <!-- HEADER STATS -->
+    <div class="stats-header">
+
+        <div class="stat-card">
+            <div class="stat-icon blue"><i class="fas fa-book"></i></div>
+            <div class="stat-info">
+                <h3>{{ courses|length }}</h3>
+                <p>إجمالي المواد</p>
+            </div>
+        </div>
+
+        <button class="add-new-btn" id="openAddModalBtn">
+            <i class="fas fa-plus"></i> إضافة مادة جديدة
+        </button>
+
+    </div>
+
+    <!-- TABLE -->
+    <div class="content-card">
+
+        <div class="card-header">
+            <h2>قائمة المواد الدراسية</h2>
+
+            <div class="search-box">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="ابحث عن مادة...">
+            </div>
+        </div>
+
+        <div class="table-responsive">
+
+            <table class="premium-table">
+
+                <thead>
+                <tr>
+                    <th>المادة</th>
+                    <th>القسم</th>
+                    <th>المستوى</th>
+                    <th>الإجراءات</th>
+                </tr>
+                </thead>
+
+               <tbody>
+
+    {% for course in courses %}
+    <tr>
+
+        <td>
+            <div class="course-info">
+                <span class="c-name">{{ course['Course_Name'] }}</span>
+                <span class="c-code">{{ course['Course_Code'] }}</span>
+            </div>
+        </td>
+
+        <td>
+            <span class="dept-label">{{ course['Department_Name'] }}</span>
+        </td>
+
+        <td>
+            <span class="level-badge"> المستوى {{ course['Course_Level'] }}</span>
+        </td>
+
+        <td>
+            <div class="actions-wrapper">
+
+                <button class="act-btn edit"
+        data-name="{{ course['Course_Name'] }}"
+        data-code="{{ course['Course_Code'] }}"
+        onclick="openEditModal(this)">
+                    <i class="fas fa-edit"></i>
+                </button>
+
+                <button class="act-btn delete"
+        data-code="{{ course['Course_Code'] }}"
+        onclick="confirmDelete(this)">
+                      
+                    <i class="fas fa-trash-alt"></i>
+                </button>
+
+            </div>
+        </td>
+
+    </tr>
+    {% endfor %}
+
+</tbody>
+            </table>
+
+        </div>
+    </div>
+</div>
+
+<!-- ================= ADD MODAL ================= -->
+<div class="modal-overlay" id="addCourseModal">
+
+    <div class="modal-card">
+
+        <div class="modal-header">
+            <h2>إضافة مادة جديدة</h2>
+            <button class="close-modal" onclick="closeModal('addCourseModal')">&times;</button>
+        </div>
+
+        <form action="{{ url_for('add_course') }}" method="POST">
+
+            <div class="form-row">
+
+                <div class="input-group">
+                    <label>اسم المادة</label>
+                    <input type="text" name="Course_Name" required>
+                </div>
+
+                <div class="input-group">
+                    <label>كود المادة</label>
+                    <input type="text" name="Course_Code" required>
+                </div>
+                <div class="input-group">
+                <label> القسم</label>
+
+                <select name="dept" required>
+
+    <option value="1">Computer Science</option>
+
+    <option value="2">Information Systems</option>
+
+</select>
+</div>
+                <div class="input-group">
+                    <label>المستوى</label>
+                    <input type="text" name="level">
+                </div>
+
+            </div>
+
+            <div class="modal-actions">
+                <button type="submit" class="save-btn">حفظ</button>
+                <button type="button" class="cancel-btn" onclick="closeModal('addCourseModal')">إلغاء</button>
+            </div>
+
+        </form>
+
+    </div>
+
+</div>
+
+<!-- ================= EDIT MODAL ================= -->
+<div class="modal-overlay" id="editCourseModal">
+
+    <div class="modal-card">
+
+        <div class="modal-header">
+            <h2>تعديل المادة</h2>
+            <button class="close-modal" onclick="closeModal('editCourseModal')">&times;</button>
+        </div>
+
+        <form action="{{ url_for('update_course') }}" method="POST">
+
+            <div class="form-row">
+
+                <div class="input-group">
+                    <label>اسم المادة</label>
+                    <input type="text" id="edit_name" name="Course_Name">
+                </div>
+
+                <div class="input-group">
+                    <label>كود المادة</label>
+                    <input type="text" id="edit_code" name="Course_Code" readonly>
+                </div>
+                <div class="input-group">
+                        <label>القسم</label>
+                        <select name="dept">
+                        <option value="1">Computer Science</option>
+                        <option value="2">Information Systems</option>
+                        
+                        </select>
+                    </div>
+                    <div class="input-group">
+                        <label>المستوى الدراسي</label>
+                        <select id="courseLevel"name="level">
+                            <option value="1">المستوى الأول</option>
+                            <option value="2">المستوى الثاني</option>
+                            <option value="3">المستوى الثالث</option>
+                            <option value="4">المستوى الرابع</option>
+                        </select>
+                    </div>
+                
+
+            </div>
+            
+                    
+                <div class="modal-actions">
+                    
+                    <button type="button" class="cancel-btn" onclick="closeModal()">إلغاء</button>
+                </div>
+
+            <div class="modal-actions">
+                <button type="submit" class="save-btn">تحديث</button>
+                <button type="button" class="cancel-btn" onclick="closeModal('editCourseModal')">إغلاق</button>
+            </div> 
+
+        </form>
+
+    </div>
+
+</div>
+
+<!-- ================= JS ================= -->
+<script>
+
+    // open add modal
+    document.getElementById('openAddModalBtn').onclick = () => {
+        document.getElementById('addCourseModal').style.display = "flex";
+    };
+
+    // close modal
+    function closeModal(id) {
+        document.getElementById(id).style.display = "none";
+    }
+    function openEditModal(btn) {
+    let name = btn.dataset.name;
+    let code = btn.dataset.code;
+
+    document.getElementById('edit_name').value = name;
+    document.getElementById('edit_code').value = code;
+
+    document.getElementById('editCourseModal').style.display = "flex";
+}
+
+    // edit modal
+    function updateCourse(name, code) {
+    fetch("/update_course", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/x-www-form-urlencoded"
+        },
+        body: `Course_Name=${name}&Course_Code=${code}`
+    }).then(() => {
+        location.reload();
+    });
+}
+    // delete
+    function confirmDelete(btn) {
+    let code = btn.dataset.code;
+
+    if (confirm("Are you sure?")) {
+        fetch(`/delete_course/${encodeURIComponent(code)}`, {
+            method: "POST"
+        })
+        .then(res => {
+            if (!res.ok) throw new Error("Delete failed");
+            location.reload();
+        })
+        .catch(err => alert(err));
+    }
+}
+
+    // click outside modal
+    window.onclick = function(event) {
+        if (event.target.classList.contains('modal-overlay')) {
+            event.target.style.display = "none";
+        }
+    }
+
+</script>
+
+</body>
+</html>
